@@ -50,7 +50,16 @@ The project turns it on in the **Mutation testing** part of the project contract
 
 Source: [Antonin-Artaud / ai-driven-dev-harness](https://github.com/Antonin-Artaud/ai-driven-dev-harness) (GitHub).
 
-**Option 1 (recommended while the plugin is being tuned): local clone.** Clone the repository, then declare it in the VS Code user settings (`settings.json`). Changes to the plugin are then picked up without reinstalling.
+**Option 1 (recommended): VS Code Marketplace.** Install **AI-Driven Dev Harness** (`antonin-artaud.ai-driven-dev-harness`) from the Extensions view, or run `code --install-extension antonin-artaud.ai-driven-dev-harness`. The extension contains no code of its own: it hands the plugin to VS Code chat (`contributes.chatPlugins`), and VS Code updates it with your other extensions. It requires VS Code 1.138 or later. Then turn on the hooks in your user settings:
+
+```jsonc
+{
+  "chat.plugins.enabled": true,
+  "chat.useHooks": true
+}
+```
+
+**Option 2 (to work on the plugin itself): local clone.** Clone the repository, then declare it in the VS Code user settings (`settings.json`). Changes to the plugin are then picked up without reinstalling.
 
 ```powershell
 git clone "https://github.com/Antonin-Artaud/ai-driven-dev-harness.git" <plugins-folder>\ai-driven-dev-harness
@@ -66,11 +75,13 @@ git clone "https://github.com/Antonin-Artaud/ai-driven-dev-harness.git" <plugins
 }
 ```
 
-**Option 2: install from source.** Run **Chat: Install Plugin From Source** and paste the repository URL. VS Code clones the repository with your git credentials.
+**Option 3: install from source.** Run **Chat: Install Plugin From Source** and paste the repository URL. VS Code clones the repository with your git credentials.
+
+Use one option only: a plugin installed twice (for example the extension and a clone in `chat.pluginLocations`) shows its agents twice and runs its hooks twice.
 
 Replace `<plugins-folder>` with the folder of your choice (for example `C:/Users/<you>/source`).
 
-In both cases the workspace must be trusted, otherwise the hooks do not run.
+In every case the workspace must be trusted, otherwise the hooks do not run.
 
 ## Onboarding a project
 
@@ -202,7 +213,7 @@ In the Local harness, the `model` field of an agent's header applies to subagent
 ## Upgrading
 
 1. Finish or close running workflows before changing versions: a `state.json` written by an earlier version may not satisfy the new transition rules.
-2. Local clone: `git pull` in the plugin folder, then reload the VS Code window. Installed from source: reinstall the plugin.
+2. Marketplace: VS Code updates the extension (or **Extensions: Check for Extension Updates**), then reload the window. Local clone: `git pull` in the plugin folder, then reload the VS Code window. Installed from source: reinstall the plugin.
 3. Read the [CHANGELOG](CHANGELOG.md). Going from 0.2.0 to 0.3.0: brief and plan validations are now `state.json` fields (`brief_validated`, `plan_validated`), closing goes through `scripts/close_workflow.py`, and a new `UserPromptSubmit` hook is declared.
 4. From `ai-delivery-workflow` (before the rename): the plugin is now called `ai-driven-dev-harness`. Uninstall the old plugin or remove its entry from `chat.pluginLocations`, then install the new one. The `.ai/` folders, the `delivery-workflow` skill and the "AI delivery workflow" section of `AGENTS.md` do not change: projects already onboarded have nothing to redo.
 5. Check that the version shown in `.ai/<slug>/.hooks.json` (`heartbeat.version`) is the new one.
@@ -220,6 +231,7 @@ In the Local harness, the `model` field of an agent's header applies to subagent
 | Understanding a hook decision | Read `.ai/<slug>/log.jsonl`: one line per decision, with the reason, the HEAD and the phase. |
 | Workflow finished but the hooks still act | Close it: `python <plugin>/scripts/close_workflow.py --repo .` |
 | A `git push` or `git commit` asks "cannot match to one of the workflow's repositories" | Multi-repository project: the hooks cannot tell which repository the command runs in (a `cd` in a variable, a subshell or an earlier terminal call). Use `git -C <repository> ...` or `cd <repository> && ...` in the same command. |
+| The agents appear twice, or every hook decision is logged twice | The plugin is installed twice (extension, clone in `chat.pluginLocations`, install from source): keep one and remove the others. |
 | `onboard.py` exits with code 3 | `ado-read` or `ado-write` already exist with a different definition: compare, then rerun with `--force`. |
 
 ## Tests
@@ -245,6 +257,10 @@ Covered by the tests: hook decisions (Local and Copilot payloads), bypass corpus
 
 The hooks protect against an agent's mistakes and drift, not against deliberate circumvention: a script written to disk and then run, a `GIT_CONFIG_*` variable or an Azure DevOps MCP server registered under an unexpected name can get through. Without an active workflow, no rule applies. Human review of the draft PR remains the final check. The remaining limits are listed in [docs/architecture/security.md](docs/architecture/security.md#known-gaps).
 
+## Releasing
+
+Maintainers: publisher setup, first upload and tagged releases are described in [docs/releasing.md](docs/releasing.md).
+
 ## License
 
-No license has been chosen yet: it is the repository owner's decision (open item).
+[MIT](LICENSE).

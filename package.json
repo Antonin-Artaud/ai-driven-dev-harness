@@ -1,0 +1,68 @@
+{
+  "name": "ai-driven-dev-harness",
+  "displayName": "AI-Driven Dev Harness",
+  "description": "Spec-to-draft-PR delivery workflow for GitHub Copilot: business challenge, architecture plan, plan-driven implementation, independent code review based on project skills, and Azure Repos draft PR gates.",
+  "version": "0.7.0",
+  "publisher": "antonin-artaud",
+  "license": "MIT",
+  "private": true,
+  "preview": true,
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#14213D",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.138.0"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "categories": [
+    "AI",
+    "Chat"
+  ],
+  "keywords": [
+    "agent-plugin",
+    "copilot",
+    "agents",
+    "skills",
+    "workflow",
+    "spec-driven",
+    "architecture",
+    "code-review",
+    "mutation-testing",
+    "azure-devops"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Antonin-Artaud/ai-driven-dev-harness.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Antonin-Artaud/ai-driven-dev-harness/issues"
+  },
+  "homepage": "https://github.com/Antonin-Artaud/ai-driven-dev-harness#readme",
+  "contributes": {
+    "chatPlugins": [
+      {
+        "path": "./"
+      }
+    ]
+  },
+  "files": [
+    "plugin.json",
+    "com.github.copilot/**/*.md",
+    "com.github.copilot/**/*.json",
+    "skills/**/*.md",
+    "skills/**/*.py",
+    "skills/**/*.json",
+    "scripts/**/*.py",
+    "scripts/**/*.json",
+    "images/icon.png",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "vsce": {
+    "dependencies": false
+  }
+}

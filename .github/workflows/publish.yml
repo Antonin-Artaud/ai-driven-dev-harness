@@ -1,0 +1,63 @@
+# Publishes the VS Code extension (the plugin packaged with `contributes.chatPlugins`) to the
+# Visual Studio Marketplace when a version tag `v<version>` is pushed, or by hand from the Actions tab.
+#
+# Authentication is Marketplace Trusted Publishing (GitHub OIDC): no Personal Access Token is
+# stored, since Azure DevOps retired global PATs on 2026-12-01. The publisher's Trusted Publishing
+# policy must name this repository, this workflow file (`publish.yml`) and the `vs-marketplace`
+# environment. Setup and release steps: docs/releasing.md.
+
+name: Publish to the VS Code Marketplace
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+env:
+  VSCE: '@vscode/vsce@4.1.1'
+
+jobs:
+  publish:
+    name: Package and publish
+    runs-on: ubuntu-latest
+    environment: vs-marketplace
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Check the versions
+        run: |
+          package=$(node -p "require('./package.json').version")
+          plugin=$(node -p "require('./plugin.json').version")
+          if [ "$package" != "$plugin" ]; then
+            echo "::error::package.json $package and plugin.json $plugin differ"; exit 1
+          fi
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "v$package" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match version $package"; exit 1
+          fi
+          echo "Publishing version $package"
+
+      - name: Package the extension
+        run: npx --yes "$VSCE" package --out ai-driven-dev-harness.vsix
+
+      - name: Keep the package
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: ai-driven-dev-harness.vsix
+
+      - name: Publish with Trusted Publishing (OIDC)
+        run: npx --yes "$VSCE" publish --oidc --packagePath ai-driven-dev-harness.vsix

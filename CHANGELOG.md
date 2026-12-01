@@ -1,12 +1,16 @@
 # Changelog
 
-All notable changes of the `ai-driven-dev-harness` plugin. Versions follow [semantic versioning](https://semver.org/); the version lives in `plugin.json`.
+All notable changes of the `ai-driven-dev-harness` plugin. Versions follow [semantic versioning](https://semver.org/); the version lives in `plugin.json` and, identical, in `package.json`.
 
-## 0.7.0 — unreleased — multi-repository projects
+## 0.7.0 — unreleased — multi-repository projects, VS Code Marketplace
 
-Design: [ADR 0011](docs/architecture/decisions/0011-workflow-root-above-the-repositories.md).
+Design: [ADR 0011](docs/architecture/decisions/0011-workflow-root-above-the-repositories.md), [ADR 0012](docs/architecture/decisions/0012-vs-code-marketplace-extension.md).
 
 ### Added
+- **VS Code Marketplace extension.** `package.json` makes the repository a declarative VS Code extension, `antonin-artaud.ai-driven-dev-harness`, whose only contribution is the plugin itself (`"chatPlugins": [{ "path": "./" }]`): install and update it from the Extensions view (VS Code 1.138 or later). The `files` allowlist ships the plugin only (agents, hooks, skills, scripts, icon, `CHANGELOG.md`, `LICENSE`).
+- `.github/workflows/publish.yml`: publishes on a `v<version>` tag with Marketplace Trusted Publishing (`vsce publish --oidc`, GitHub OIDC, `vs-marketplace` environment), no stored token; a CI job packages the `.vsix` on every pull request and checks its content. Publisher setup and release steps: `docs/releasing.md`.
+- MIT license (`LICENSE`), Marketplace icon (`images/icon.png`).
+- Tests: `tests/test_vscode_extension.py` (versions in step with `plugin.json`, `chatPlugins` entry, engine, icon, allowlist, publishing workflow).
 - **`.ai/` one level above the repositories.** For a project that spans several git repositories, `.ai/` may sit in the folder that holds them (the workspace opened in VS Code). The hooks, `close_workflow.py` and `usage_report.py` look for `.ai/current` from the working folder up to the folder that holds its repository, never higher (`find_workflow_root`); a repository's own `.ai/current` still wins.
 - `state.json` `repositories`: the folders of the repositories the workflow changes, each with an optional `base_branch` and its own write-once `pull_request` and `record_thread`. Folders sit directly in the workflow root, must be git repositories when the build starts, and are fixed from then on. Unlisted repositories of the workspace are not governed. Empty for a single repository, which behaves as before.
 - Per-repository gates: the work branch `ai/<slug>` in each repository; push and test-first commit rules checked in the repository the command runs in (`cd`, `pushd`, `popd`, `Set-Location`, `git -C` and aliases followed; a command whose repository cannot be told asks); untracked baseline per repository; the decision log records the HEAD of each repository.
