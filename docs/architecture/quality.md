@@ -1,10 +1,12 @@
 ---
 title: Quality
-verified_on: 2026-11-27
+verified_on: 2026-12-01
 sources:
   - scripts/hooks/
   - com.github.copilot/hooks/hooks.json
   - .github/workflows/ci.yml
+  - .github/workflows/publish.yml
+  - package.json
   - ruff.toml
   - mypy.ini
   - .coveragerc
@@ -45,5 +47,6 @@ Every denial carries the `[ai-driven-dev-harness]` prefix and a reason readable 
 
 ## Tests and CI
 
-- `python -m unittest` in `tests/`: hook decisions on real temporary git repositories, the table-driven bypass corpus (`tests/test_bypass_corpus.py`), `state.json` transitions (`tests/test_state_policy.py`), close step, log and heartbeat, a smoke test that runs every `hooks.json` command through a shell, the onboarding script, the mutation gate script (`tests/test_mutation_gate.py`), multi-repository workspaces with several real repositories and their bare origins (`tests/test_multi_repo.py`) and the plugin structure.
-- GitHub Actions runs the suite on Ubuntu (Python 3.9 and 3.12), Windows and macOS (Python 3.12) on every push to `main` and on every pull request (`.github/workflows/ci.yml`). A quality job runs `ruff check` and `ruff format --check` (`ruff.toml`), `mypy` (`mypy.ini`; mypy needs Python ≥ 3.10 to run, Python 3.9 compatibility is checked by the 3.9 test job) and the suite under `coverage` with a minimum of 80% on `scripts/`, `onboard.py` and `mutation_gate.py`, hook subprocesses included (`.coveragerc`, `tests/sitecustomize.py`). Azure Repos ignores the pipeline's `pr` key, so the pipeline is set as a build validation policy on `main` to run on pull requests (confirmed by the project owner; the policy lives in Azure DevOps, not in the code).
+- `python -m unittest` in `tests/`: hook decisions on real temporary git repositories, the table-driven bypass corpus (`tests/test_bypass_corpus.py`), `state.json` transitions (`tests/test_state_policy.py`), close step, log and heartbeat, a smoke test that runs every `hooks.json` command through a shell, the onboarding script, the mutation gate script (`tests/test_mutation_gate.py`), multi-repository workspaces with several real repositories and their bare origins (`tests/test_multi_repo.py`), the plugin structure and the VS Code extension manifest (`tests/test_vscode_extension.py`: versions in step with `plugin.json`, `chatPlugins` entry, icon, `files` allowlist, Trusted Publishing).
+- GitHub Actions runs the suite on Ubuntu (Python 3.9 and 3.12), Windows and macOS (Python 3.12) on every push to `main` and on every pull request (`.github/workflows/ci.yml`). A quality job runs `ruff check` and `ruff format --check` (`ruff.toml`), `mypy` (`mypy.ini`; mypy needs Python ≥ 3.10 to run, Python 3.9 compatibility is checked by the 3.9 test job) and the suite under `coverage` with a minimum of 80% on `scripts/`, `onboard.py` and `mutation_gate.py`, hook subprocesses included (`.coveragerc`, `tests/sitecustomize.py`). An extension job packages the `.vsix` with `vsce` and fails if tests, docs, CI files or caches get into it; the package is kept as the `vsix` artifact. Azure Repos ignores the pipeline's `pr` key, so the pipeline is set as a build validation policy on `main` to run on pull requests (confirmed by the project owner; the policy lives in Azure DevOps, not in the code).
+- `.github/workflows/publish.yml` publishes the extension to the VS Code Marketplace on a `v<version>` tag, with Trusted Publishing (OIDC, no stored token) from the `vs-marketplace` environment, after checking that the tag, `package.json` and `plugin.json` carry the same version ([ADR 0012](./decisions/0012-vs-code-marketplace-extension.md), `docs/releasing.md`).

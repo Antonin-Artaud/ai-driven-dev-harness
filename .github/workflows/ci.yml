@@ -1,6 +1,6 @@
 # Runs the plugin test suite (hooks, onboarding script, plugin structure) on every push to main
 # and on pull requests, plus a quality job: ruff (lint and format), mypy, and a coverage report of
-# the scripts with a minimum threshold.
+# the scripts with a minimum threshold, and a job that packages the VS Code extension (.vsix).
 
 name: CI
 
@@ -93,3 +93,31 @@ jobs:
           name: coverage
           path: coverage.xml
           if-no-files-found: ignore
+
+  extension:
+    name: VS Code extension package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      # Same vsce version as publish.yml. The package must hold the plugin and nothing else.
+      - name: Package the extension
+        run: |
+          npx --yes @vscode/vsce@4.1.1 package --out ai-driven-dev-harness.vsix
+          npx --yes @vscode/vsce@4.1.1 ls > files.txt
+          cat files.txt
+          grep -qx 'plugin.json' files.txt
+          grep -qx 'com.github.copilot/hooks/hooks.json' files.txt
+          if grep -E '^(tests|docs|\.github)/|__pycache__' files.txt; then
+            echo "::error::the package holds files that are not part of the plugin"; exit 1
+          fi
+
+      - name: Upload the package
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: ai-driven-dev-harness.vsix

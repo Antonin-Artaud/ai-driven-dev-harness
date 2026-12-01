@@ -1,9 +1,10 @@
 ---
 title: Context
-verified_on: 2026-11-13
+verified_on: 2026-12-01
 sources:
   - README.md
   - plugin.json
+  - package.json
   - com.github.copilot/agents/
   - skills/azure-devops/
   - skills/project-onboarding/scripts/onboard.py
@@ -32,7 +33,8 @@ Who uses the plugin, and which external systems it talks to (C4 level 1).
 | Azure DevOps remote MCP server | Reads work items, repos and wiki (`ado-read`); creates the draft PR and comments (`ado-write`) | `skills/azure-devops/SKILL.md`, `skills/project-onboarding/scripts/onboard.py` |
 | Microsoft Entra ID | Authenticates the MCP servers with the user's identity | `README.md`, `skills/azure-devops/SKILL.md` |
 | Git and the `origin` remote (Azure Repos) | Work branch `ai/<slug>`, push, review baseline | `skills/plan-execution/SKILL.md`, `scripts/hooks/workflow_gate.py`, `plugin.json` |
-| GitHub Actions | Runs the plugin test suite | `.github/workflows/ci.yml` |
+| GitHub Actions | Runs the plugin test suite, packages the extension and publishes it on a version tag | `.github/workflows/ci.yml`, `.github/workflows/publish.yml` |
+| Visual Studio Marketplace | Distributes the plugin as the `antonin-artaud.ai-driven-dev-harness` extension; accepts a publication through Trusted Publishing (GitHub OIDC) | `package.json`, `.github/workflows/publish.yml`, `docs/releasing.md` |
 
 ```mermaid
 flowchart LR
@@ -45,4 +47,7 @@ flowchart LR
   ado --> repo
   reviewers([PR reviewers]) -->|comments| repo
   repo -->|CI| pipelines[GitHub Actions]
+  gh[(GitHub repository)] -->|tag v*| publish[GitHub Actions publish.yml]
+  publish -->|OIDC, .vsix| market[VS Code Marketplace]
+  market -->|install, update| vscode
 ```

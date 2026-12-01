@@ -1,8 +1,9 @@
 ---
 title: Containers
-verified_on: 2026-11-26
+verified_on: 2026-12-01
 sources:
   - plugin.json
+  - package.json
   - com.github.copilot/
   - skills/
   - scripts/hooks/
@@ -10,11 +11,12 @@ sources:
 ---
 # Containers
 
-The units that make up the plugin and how they communicate (C4 level 2). Nothing is deployed: VS Code loads everything locally, from a clone or an install from source (`README.md`).
+The units that make up the plugin and how they communicate (C4 level 2). Nothing is deployed: VS Code loads everything locally, from the extension installed from the VS Code Marketplace, a clone or an install from source (`README.md`).
 
 | Unit | Technology | Responsibility | Source |
 |---|---|---|---|
 | Manifest | Agent Plugins 1.0 JSON | Name, version, source repository; releases in `CHANGELOG.md` | `plugin.json` |
+| Extension manifest | VS Code extension `package.json`, no code | Makes the repository root a declarative extension that contributes it as an agent plugin (`contributes.chatPlugins`), lists the shipped files and the Marketplace metadata ([ADR 0012](./decisions/0012-vs-code-marketplace-extension.md)) | `package.json`, `images/icon.png`, `.github/workflows/publish.yml` |
 | Agents | Markdown + front matter (`*.agent.md`) | 5 interactive agents (challenger, architect, security-architect, performance-architect, builder) and 3 hidden subagents (implementer, ui-ux-designer, reviewer); the two specialists also run as architect subagents | `com.github.copilot/agents/` |
 | Skills | Markdown (`SKILL.md`) + assets and references | The whole method: procedures, templates, checklists | `skills/` |
 | Hooks | Python ≥ 3.9, standard library only | Deterministic `UserPromptSubmit`, `PreToolUse`, `SubagentStart`, `SubagentStop` and `Stop` gates | `com.github.copilot/hooks/hooks.json`, `scripts/hooks/` |

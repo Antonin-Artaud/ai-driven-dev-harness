@@ -1,6 +1,6 @@
 ---
 title: Architecture map
-verified_on: 2026-11-13
+verified_on: 2026-12-01
 sources: []
 ---
 # Architecture map
@@ -19,12 +19,13 @@ Short, sourced map of the `ai-driven-dev-harness` plugin. Every statement cites 
 | [Security](./security.md) | Identity, hook gates, trust boundaries |
 | [Quality](./quality.md) | Limits, hook reliability, tests and CI |
 | [Glossary](./glossary.md) | Workflow terms |
-| [Decisions](./decisions/) | ADRs 0001–0008 |
+| [Decisions](./decisions/) | ADRs 0001–0012 |
 
 ## To confirm
 
 - The host sends `UserPromptSubmit` to plugin hooks, and `agent_type` or `agentName` for subagents ([Security](./security.md#known-gaps)).
 - VS Code expands `${PLUGIN_ROOT}` in the hook commands of an agent plugin (`com.github.copilot/hooks/hooks.json`); the CI smoke test only checks the commands with the variable set.
+- An extension-contributed plugin (`contributes.chatPlugins` in `package.json`) gets the same agents, skills and hooks as the clone in `chat.pluginLocations`, and, in a remote window, `extensionKind: workspace` puts it where its hooks run ([ADR 0012](./decisions/0012-vs-code-marketplace-extension.md)): checked in the VS Code sources, not yet on an installed `.vsix`.
 - The display name of the reviewer's Gemini fallback model (`com.github.copilot/agents/reviewer.agent.md`).
 - Whether the remote Azure DevOps MCP server can serve Azure DevOps Server (on-premises) ([Security](./security.md#known-gaps)).
 - The location and the mutation-testing-elements format of the Stryker.NET JSON report, and whether Infection's `--git-diff-lines` counts uncommitted changes (`skills/mutation-testing/references/tools.md`): checked on StrykerJS and PIT only.
